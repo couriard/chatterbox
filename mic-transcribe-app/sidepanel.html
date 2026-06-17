@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Field Notes</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="deck">
+      <button
+        id="recordBtn"
+        class="rec"
+        type="button"
+        aria-pressed="false"
+        aria-label="Start recording"
+      >
+        <span class="rec__lamp">
+          <span class="rec__halo"></span>
+          <span class="rec__glyph"></span>
+        </span>
+        <span class="rec__label" id="recLabel">Record</span>
+      </button>
+
+      <div class="readout">
+        <div class="readout__top">
+          <span class="led" aria-hidden="true"></span>
+          <span id="status" class="status">Ready</span>
+        </div>
+        <div class="meter" id="meter" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <nav class="tools" aria-label="Note actions">
+        <button id="copyBtn" type="button" title="Copy notes to clipboard">Copy</button>
+        <button id="saveBtn" type="button" title="Download notes as .txt">Save</button>
+        <button id="clearBtn" type="button" title="Clear all notes">Clear</button>
+      </nav>
+    </div>
+
+    <main class="editor-wrap">
+      <div id="backdrop" class="backdrop" aria-hidden="true"><span id="committedSpan"></span><span id="interimSpan" class="interim-live"></span></div>
+      <div id="emptyHint" class="empty-hint">
+        Press Record and start talking. Your notes land here, save themselves,
+        and stay put — close the tab or Chrome and they'll be waiting when you
+        come back.
+      </div>
+      <textarea id="editor" spellcheck="true"></textarea>
+    </main>
+
+    <footer class="statusbar">
+      <span id="wordCount" class="count">0 words · saved</span>
+    </footer>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,339 @@
+:root {
+  /* Studio console palette — deep blue-charcoal, warm paper text, record coral */
+  --ink: #14161b;
+  --surface: #1c1f27;
+  --surface-hi: #232732;
+  --line: #2e3340;
+  --text: #ece8e1;
+  --muted: #868d9a;
+  --rec: #ff5247;
+  --rec-soft: rgba(255, 82, 71, 0.16);
+  --live: #6fe0c0;
+  --amber: #ffc266;
+
+  --mono: "Cascadia Code", "JetBrains Mono", ui-monospace, "SF Mono", Consolas,
+    monospace;
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+/* ── Deck (transport header) ─────────────────────────────────────────── */
+.deck {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, var(--surface-hi), var(--surface));
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── Signature: the record transport button (labelled pill) ──────────── */
+.rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 9px 16px 9px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #2b303c, #191c23);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 4px 10px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.2s ease;
+}
+
+.rec:hover {
+  transform: translateY(-1px);
+}
+
+.rec:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.rec:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 3px;
+}
+
+.rec.recording {
+  border-color: var(--rec);
+}
+
+/* The "lamp" holds the morphing glyph and its pulsing halo */
+.rec__lamp {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+/* glyph morphs: round record dot → rounded stop square */
+.rec__glyph {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--rec);
+  transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
+}
+
+.rec.recording .rec__glyph {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.rec__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--rec);
+  opacity: 0;
+}
+
+.rec.recording .rec__halo {
+  opacity: 1;
+  animation: halo 1.6s ease-out infinite;
+}
+
+@keyframes halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.rec__label {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── Readout (status LED · VU meter), to the right of the button ─────── */
+.readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+  margin-left: auto; /* push status + meter to the right edge of the deck */
+}
+
+.readout__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recording-on .led {
+  background: var(--rec);
+  box-shadow: 0 0 8px var(--rec);
+  animation: blink 1.6s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.status {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+/* Live VU meter — bars are scaled by real mic level from JS */
+.meter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+
+.meter span {
+  width: 4px;
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(180deg, var(--amber), var(--live));
+  transform: scaleY(0.08);
+  transform-origin: bottom;
+  opacity: 0.5;
+  transition: transform 0.07s linear;
+}
+
+.recording-on .meter span {
+  opacity: 1;
+}
+
+/* ── Toolbar (note actions, its own bar under the deck) ──────────────── */
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── Editor (serif notes over a styled backdrop) ─────────────────────── */
+.editor-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.backdrop,
+#editor,
+.empty-hint {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 18px 18px 22px;
+  border: none;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  box-sizing: border-box;
+}
+
+.backdrop {
+  color: var(--text);
+  background: var(--ink);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.interim-live {
+  color: var(--live);
+  font-style: italic;
+  opacity: 0.8;
+}
+
+#editor {
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--rec);
+  overflow-y: auto;
+}
+
+#editor::selection {
+  background: rgba(111, 224, 192, 0.25);
+}
+
+.empty-hint {
+  color: var(--muted);
+  font-style: italic;
+  pointer-events: none;
+}
+
+.empty-hint.hidden {
+  display: none;
+}
+
+#editor::-webkit-scrollbar {
+  width: 10px;
+}
+#editor::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 6px;
+  border: 3px solid var(--ink);
+}
+
+/* ── Bottom status bar (word count + tools) ──────────────────────────── */
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.count {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+}
+
+.tools button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-hi);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.tools button:hover {
+  color: var(--text);
+  border-color: var(--muted);
+  background: var(--surface);
+}
+
+.tools button:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec.recording .rec__halo,
+  .recording-on .led {
+    animation: none;
+  }
+}

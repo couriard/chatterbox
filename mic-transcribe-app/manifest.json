@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "UX Notes — Mic Transcribe",
+  "version": "1.0.0",
+  "description": "A side-drawer voice recorder that transcribes your spoken notes while you review a page.",
+  "permissions": ["sidePanel", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open UX Notes drawer"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
