@@ -62,12 +62,8 @@ body {
   transition: transform 0.12s ease, border-color 0.2s ease;
 }
 
-.rec:hover {
-  transform: translateY(-1px);
-}
-
 .rec:active {
-  transform: translateY(1px) scale(0.99);
+  transform: scale(0.98);
 }
 
 .rec:focus-visible {
@@ -207,7 +203,6 @@ body {
 /* ── Toolbar (note actions, its own bar under the deck) ──────────────── */
 .toolbar {
   display: flex;
-  justify-content: flex-end;
   padding: 8px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
@@ -221,8 +216,7 @@ body {
 }
 
 .backdrop,
-#editor,
-.empty-hint {
+#editor {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -263,14 +257,115 @@ body {
   background: rgba(111, 224, 192, 0.25);
 }
 
-.empty-hint {
-  color: var(--muted);
-  font-style: italic;
-  pointer-events: none;
+/* ── Empty state — a single big record button, nothing else ──────────── */
+.empty-record {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: none; /* shown only when body.is-empty */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px; /* generous breathing room between the button and its label */
+  border: none;
+  background: radial-gradient(
+    120% 80% at 50% 40%,
+    var(--surface) 0%,
+    var(--ink) 70%
+  );
+  cursor: pointer;
+  font-family: var(--mono);
 }
 
-.empty-hint.hidden {
+body.is-empty .empty-record {
+  display: flex;
+}
+
+/* In the empty state the only thing on screen is the record button. */
+body.is-empty .deck,
+body.is-empty .toolbar,
+body.is-empty .editor-wrap,
+body.is-empty .statusbar {
   display: none;
+}
+
+.empty-record__lamp {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+}
+
+.empty-record__dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ff6b61, var(--rec) 70%);
+  /* gap ring (page colour) then a soft light ring, like the reference */
+  box-shadow: 0 0 0 8px var(--ink), 0 0 0 11px rgba(236, 232, 225, 0.14),
+    0 14px 36px rgba(255, 82, 71, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s ease;
+}
+
+.empty-record:active .empty-record__dot {
+  transform: scale(0.97);
+}
+
+/* White microphone glyph centred in the dot */
+.empty-record__mic {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.empty-record__mic rect {
+  fill: #fff;
+  stroke: none;
+}
+
+.empty-record:focus-visible {
+  outline: none;
+}
+
+.empty-record:focus-visible .empty-record__dot {
+  outline: 3px solid var(--live);
+  outline-offset: 6px;
+}
+
+/* Gentle inviting pulse so it reads as the thing to tap. */
+.empty-record__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--rec);
+  opacity: 0;
+  animation: invite 2.2s ease-out infinite;
+}
+
+@keyframes invite {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.empty-record__label {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 #editor::-webkit-scrollbar {
@@ -286,7 +381,7 @@ body {
 .statusbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   padding: 8px 14px;
   background: var(--surface);
@@ -304,10 +399,16 @@ body {
 .tools {
   display: flex;
   gap: 8px;
+  width: 100%;
 }
 
 .tools button {
-  padding: 6px 12px;
+  flex: 1; /* even thirds across the full width */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--surface-hi);
@@ -318,6 +419,17 @@ body {
   text-transform: uppercase;
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.tools button svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tools button:hover {
@@ -333,7 +445,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .rec.recording .rec__halo,
-  .recording-on .led {
+  .recording-on .led,
+  .empty-record__ring {
     animation: none;
   }
 }

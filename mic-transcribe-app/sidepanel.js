@@ -2,7 +2,7 @@ const editor = document.getElementById("editor");
 const backdrop = document.getElementById("backdrop");
 const committedSpan = document.getElementById("committedSpan");
 const interimSpan = document.getElementById("interimSpan");
-const emptyHint = document.getElementById("emptyHint");
+const emptyRecord = document.getElementById("emptyRecord");
 const recordBtn = document.getElementById("recordBtn");
 const recLabel = document.getElementById("recLabel");
 const statusEl = document.getElementById("status");
@@ -65,11 +65,56 @@ editor.addEventListener("input", () => {
 // ---- UI helpers ------------------------------------------------------------
 function updateWordCount() {
   const words = committed.trim().split(/\s+/).filter(Boolean).length;
-  wordCountEl.textContent = `${words} word${words === 1 ? "" : "s"} · saved`;
+  wordCountEl.textContent = `${words} word${words === 1 ? "" : "s"}`;
 }
 
+// The status the deck settles back to once a transient message clears.
+function restingStatus() {
+  return wantRecording ? "Listening…" : "Ready";
+}
+
+let statusTimer = null;
 function setStatus(text) {
+  clearTimeout(statusTimer);
   statusEl.textContent = text;
+}
+
+// A transient message (Copied, Saved…) that reverts to the resting status
+// after a few seconds so it never lingers as if it were the live state.
+function flashStatus(text, ms = 5000) {
+  setStatus(text);
+  statusTimer = setTimeout(() => {
+    statusEl.textContent = restingStatus();
+  }, ms);
+}
+
+// Show the big-record empty state only when there is genuinely nothing to act
+// on: no notes, no live words, and not currently recording.
+function updateEmptyState() {
+  const empty = !committed && !currentInterim && !wantRecording;
+  document.body.classList.toggle("is-empty", empty);
+}
+
+// Replace the textarea's text without throwing the caret to the end. If the
+// user is mid-edit (e.g. fixing a misspelled word), their selection is kept
+// where it was; only when the caret was already at the very end — the normal
+// dictation case — does it follow the new text down.
+function setEditorValue(next) {
+  const focused = document.activeElement === editor;
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const caretAtEnd = end === editor.value.length;
+  editor.value = next;
+  if (!focused) return;
+  if (caretAtEnd) {
+    const pos = next.length;
+    editor.setSelectionRange(pos, pos);
+  } else {
+    editor.setSelectionRange(
+      Math.min(start, next.length),
+      Math.min(end, next.length),
+    );
+  }
 }
 
 // Paint committed text (solid) plus the live interim guess (dimmed) behind
@@ -79,12 +124,16 @@ function render(autoScroll) {
   const sep = committed.length && !/\s$/.test(committed) ? " " : "";
   committedSpan.textContent = committed;
   interimSpan.textContent = currentInterim ? sep + currentInterim : "";
-  if (editor.value !== committed) editor.value = committed;
-  // Hint disappears the moment there's anything to show or we start recording,
-  // so it never bleeds through behind live text.
-  const showHint = !committed && !currentInterim && !wantRecording;
-  emptyHint.classList.toggle("hidden", !showHint);
-  if (autoScroll) {
+
+  // Don't yank the view to the bottom while the user is editing earlier text.
+  const editingEarlier =
+    document.activeElement === editor &&
+    editor.selectionEnd !== editor.value.length;
+
+  if (editor.value !== committed) setEditorValue(committed);
+  updateEmptyState();
+
+  if (autoScroll && !editingEarlier) {
     editor.scrollTop = editor.scrollHeight;
   }
   backdrop.scrollTop = editor.scrollTop;
@@ -158,9 +207,13 @@ function buildRecognition() {
   rec.interimResults = true;
   rec.lang = "en-GB";
 
-  rec.onstart = () => setStatus("Listening…");
+  rec.onstart = () => {
+    if (rec !== recognition) return; // ignore a superseded instance
+    setStatus("Listening…");
+  };
 
   rec.onresult = (event) => {
+    if (rec !== recognition) return;
     let interim = "";
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const result = event.results[i];
@@ -187,12 +240,16 @@ function buildRecognition() {
   };
 
   rec.onend = () => {
+    // A superseded instance ending late must not touch the live session —
+    // otherwise it can resurrect itself and block the user from resuming.
+    if (rec !== recognition) return;
     showInterim("");
     if (wantRecording) {
       // Recognition stops itself periodically; restart to keep it continuous.
       setStatus("Reconnecting…");
       clearTimeout(restartTimer);
       restartTimer = setTimeout(() => {
+        if (rec !== recognition || !wantRecording) return;
         try {
           rec.start();
         } catch (e) {
@@ -268,6 +325,10 @@ recordBtn.addEventListener("click", () => {
   else startRecording();
 });
 
+// The empty-state button only ever starts recording — that's the whole point
+// of the empty state. Starting drops body.is-empty and reveals the full view.
+emptyRecord.addEventListener("click", startRecording);
+
 // Once the permission tab reports success, start recording automatically.
 chrome.runtime.onMessage.addListener((message) => {
   if (message && message.type === "mic-granted" && !wantRecording) {
@@ -277,8 +338,12 @@ chrome.runtime.onMessage.addListener((message) => {
 
 // ---- Toolbar actions -------------------------------------------------------
 document.getElementById("copyBtn").addEventListener("click", async () => {
-  await navigator.clipboard.writeText(committed);
-  setStatus("Copied to clipboard");
+  try {
+    await navigator.clipboard.writeText(committed);
+    flashStatus("Copied to clipboard");
+  } catch (e) {
+    flashStatus("Couldn't copy");
+  }
 });
 
 document.getElementById("saveBtn").addEventListener("click", () => {
@@ -290,7 +355,7 @@ document.getElementById("saveBtn").addEventListener("click", () => {
   a.download = `ux-notes-${stamp}.txt`;
   a.click();
   URL.revokeObjectURL(url);
-  setStatus("Saved .txt");
+  flashStatus("Saved .txt");
 });
 
 document.getElementById("clearBtn").addEventListener("click", () => {

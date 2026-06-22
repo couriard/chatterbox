@@ -36,25 +36,61 @@
 
     <div class="toolbar">
       <nav class="tools" aria-label="Note actions">
-        <button id="copyBtn" type="button" title="Copy notes to clipboard">Copy</button>
-        <button id="saveBtn" type="button" title="Download notes as .txt">Save</button>
-        <button id="clearBtn" type="button" title="Clear all notes">Clear</button>
+        <button id="copyBtn" type="button" title="Copy notes to clipboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+          </svg>
+          <span>Copy</span>
+        </button>
+        <button id="saveBtn" type="button" title="Download notes as .txt">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="M7 11l5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+          <span>Save</span>
+        </button>
+        <button id="clearBtn" type="button" title="Clear all notes">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16" />
+            <path d="M9 7V4h6v3" />
+            <path d="M6 7l1 13h10l1-13" />
+          </svg>
+          <span>Clear</span>
+        </button>
       </nav>
     </div>
 
     <main class="editor-wrap">
       <div id="backdrop" class="backdrop" aria-hidden="true"><span id="committedSpan"></span><span id="interimSpan" class="interim-live"></span></div>
-      <div id="emptyHint" class="empty-hint">
-        Press Record and start talking. Your notes land here, save themselves,
-        and stay put — close the tab or Chrome and they'll be waiting when you
-        come back.
-      </div>
       <textarea id="editor" spellcheck="true"></textarea>
     </main>
 
     <footer class="statusbar">
-      <span id="wordCount" class="count">0 words · saved</span>
+      <span id="wordCount" class="count">0 words</span>
     </footer>
+
+    <!-- Empty state: nothing recorded yet, so the only action is to record. -->
+    <button
+      id="emptyRecord"
+      class="empty-record"
+      type="button"
+      aria-label="Start recording"
+    >
+      <span class="empty-record__lamp">
+        <span class="empty-record__ring"></span>
+        <span class="empty-record__dot">
+          <svg class="empty-record__mic" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M5 11a7 7 0 0 0 14 0" />
+            <line x1="12" y1="18" x2="12" y2="22" />
+            <line x1="8.5" y1="22" x2="15.5" y2="22" />
+          </svg>
+        </span>
+      </span>
+      <span class="empty-record__label">Tap to record</span>
+    </button>
 
     <script src="sidepanel.js"></script>
   </body>
