@@ -1,5 +1,7 @@
 :root {
-  /* Studio console palette — deep blue-charcoal, warm paper text, record coral */
+  /* Studio console palette — deep blue-charcoal, warm paper text, record coral.
+     Dark is the base; light is layered on via prefers-color-scheme (System
+     mode, no [data-theme]) and via [data-theme="light"] when forced. */
   --ink: #14161b;
   --surface: #1c1f27;
   --surface-hi: #232732;
@@ -10,10 +12,43 @@
   --rec-soft: rgba(255, 82, 71, 0.16);
   --live: #6fe0c0;
   --amber: #ffc266;
+  --halo-ring: rgba(236, 232, 225, 0.16);
 
   --mono: "Cascadia Code", "JetBrains Mono", ui-monospace, "SF Mono", Consolas,
     monospace;
   --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+}
+
+/* Light palette — warm paper, ink text, the same record coral. */
+:root[data-theme="light"] {
+  --ink: #efece4;
+  --surface: #f6f3ec;
+  --surface-hi: #ffffff;
+  --line: #ded7c8;
+  --text: #1d2026;
+  --muted: #6b7280;
+  --rec: #ff5247;
+  --rec-soft: rgba(255, 82, 71, 0.14);
+  --live: #0f9e82;
+  --amber: #c97f12;
+  --halo-ring: rgba(20, 22, 27, 0.14);
+}
+
+/* System mode (no explicit choice) follows the OS appearance. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --ink: #efece4;
+    --surface: #f6f3ec;
+    --surface-hi: #ffffff;
+    --line: #ded7c8;
+    --text: #1d2026;
+    --muted: #6b7280;
+    --rec: #ff5247;
+    --rec-soft: rgba(255, 82, 71, 0.14);
+    --live: #0f9e82;
+    --amber: #c97f12;
+    --halo-ring: rgba(20, 22, 27, 0.14);
+  }
 }
 
 * {
@@ -54,7 +89,7 @@ body {
   padding: 9px 16px 9px 11px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, #2b303c, #191c23);
+  background: linear-gradient(180deg, var(--surface-hi), var(--surface));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 4px 10px rgba(0, 0, 0, 0.35);
   color: var(--text);
@@ -200,6 +235,67 @@ body {
   opacity: 1;
 }
 
+/* ── Theme toggle (System → Light → Dark) ────────────────────────────── */
+.theme-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-hi);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Floating variant: only visible on the empty-state splash, where the
+   deck (and its toggle) are hidden. Sits above the record overlay. */
+.theme-toggle--floating {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  display: none;
+  background: transparent;
+}
+
+body.is-empty .theme-toggle--floating {
+  display: grid;
+}
+
+/* Show only the icon for the active mode. */
+.theme-toggle .theme-icon {
+  display: none;
+}
+.theme-toggle[data-mode="system"] .theme-icon--system,
+.theme-toggle[data-mode="light"] .theme-icon--light,
+.theme-toggle[data-mode="dark"] .theme-icon--dark {
+  display: block;
+}
+
 /* ── Toolbar (note actions, its own bar under the deck) ──────────────── */
 .toolbar {
   display: flex;
@@ -305,8 +401,8 @@ body.is-empty .statusbar {
   height: 104px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #ff6b61, var(--rec) 70%);
-  /* gap ring (page colour) then a soft light ring, like the reference */
-  box-shadow: 0 0 0 8px var(--ink), 0 0 0 11px rgba(236, 232, 225, 0.14),
+  /* gap ring (page colour) then a soft ring, like the reference */
+  box-shadow: 0 0 0 8px var(--ink), 0 0 0 11px var(--halo-ring),
     0 14px 36px rgba(255, 82, 71, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.18);
   transition: transform 0.15s ease;
 }

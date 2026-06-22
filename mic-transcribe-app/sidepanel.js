@@ -7,6 +7,7 @@ const recordBtn = document.getElementById("recordBtn");
 const recLabel = document.getElementById("recLabel");
 const statusEl = document.getElementById("status");
 const wordCountEl = document.getElementById("wordCount");
+const themeButtons = document.querySelectorAll(".theme-toggle");
 const meterBars = Array.from(document.querySelectorAll("#meter span"));
 
 const SpeechRecognition =
@@ -33,6 +34,40 @@ chrome.storage.local.get(STORAGE_KEY, (data) => {
   render(false);
   updateWordCount();
 });
+
+// ---- Theme (System → Light → Dark) -----------------------------------------
+const THEME_KEY = "uxNotesTheme";
+const THEME_ORDER = ["system", "light", "dark"];
+let themeMode = "system";
+
+function applyTheme(mode) {
+  // System = no override; the CSS prefers-color-scheme rules take over.
+  if (mode === "system") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", mode);
+  }
+  const label = `Theme: ${mode[0].toUpperCase()}${mode.slice(1)}`;
+  themeButtons.forEach((btn) => {
+    btn.dataset.mode = mode;
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+  });
+}
+
+chrome.storage.local.get(THEME_KEY, (data) => {
+  themeMode = THEME_ORDER.includes(data[THEME_KEY]) ? data[THEME_KEY] : "system";
+  applyTheme(themeMode);
+});
+
+function cycleTheme() {
+  themeMode =
+    THEME_ORDER[(THEME_ORDER.indexOf(themeMode) + 1) % THEME_ORDER.length];
+  applyTheme(themeMode);
+  chrome.storage.local.set({ [THEME_KEY]: themeMode });
+}
+
+themeButtons.forEach((btn) => btn.addEventListener("click", cycleTheme));
 
 let saveTimer = null;
 function persist() {
