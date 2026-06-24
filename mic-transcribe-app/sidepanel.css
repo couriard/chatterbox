@@ -9,6 +9,7 @@
   --text: #ece8e1;
   --muted: #868d9a;
   --rec: #ff5247;
+  --rec-dark: #e23b30; /* hover state for the record/stop button */
   --rec-soft: rgba(255, 82, 71, 0.16);
   --live: #6fe0c0;
   --amber: #ffc266;
@@ -95,6 +96,11 @@ body {
   transition: transform 0.12s ease, border-color 0.2s ease;
 }
 
+.rec:hover {
+  background: var(--rec-dark);
+  border-color: var(--rec-dark);
+}
+
 .rec:active {
   transform: scale(0.98);
 }
@@ -129,20 +135,16 @@ body {
 .rec.recording .rec__glyph {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: 0; /* sharp square, no rounded edges */
 }
 
+/* Pulsing flash ring — shown on both Record and Stop. */
 .rec__halo {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid var(--rec);
-  opacity: 0;
-}
-
-.rec.recording .rec__halo {
+  border: 2px solid rgba(255, 255, 255, 0.9); /* visible against the red fill */
   opacity: 1;
-  border-color: rgba(255, 255, 255, 0.9); /* visible against the red fill */
   animation: halo 1.6s ease-out infinite;
 }
 
@@ -543,7 +545,7 @@ body.is-empty .statusbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rec.recording .rec__halo,
+  .rec__halo,
   .recording-on .led,
   .empty-record__ring {
     animation: none;
