@@ -428,33 +428,3 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   updateWordCount();
   setStatus(wantRecording ? "Listening…" : "Ready");
 });
-
-// ---- TEMPORARY: typography preview switcher --------------------------------
-const TYPE_KEY = "uxNotesType";
-const typeButtons = document.querySelectorAll(".type-lab button");
-
-function applyType(n) {
-  document.body.classList.remove("type-1", "type-2", "type-3", "type-4");
-  if (n) document.body.classList.add("type-" + n);
-  typeButtons.forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.type === String(n))),
-  );
-}
-
-chrome.storage.local.get(TYPE_KEY, (data) => {
-  if (data[TYPE_KEY]) applyType(data[TYPE_KEY]);
-});
-
-typeButtons.forEach((btn) =>
-  btn.addEventListener("click", () => {
-    const active = btn.getAttribute("aria-pressed") === "true";
-    if (active) {
-      // Clicking the active set again returns to the original look.
-      applyType(null);
-      chrome.storage.local.remove(TYPE_KEY);
-    } else {
-      applyType(btn.dataset.type);
-      chrome.storage.local.set({ [TYPE_KEY]: btn.dataset.type });
-    }
-  }),
-);

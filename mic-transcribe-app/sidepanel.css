@@ -11,13 +11,16 @@
   --rec: #ff5247;
   --rec-dark: #e23b30; /* hover state for the record/stop button */
   --rec-soft: rgba(255, 82, 71, 0.16);
-  --live: #6fe0c0;
+  /* Live/interim accent — warm amber/gold to sit alongside the record coral
+     (the old teal-green clashed with the warm palette). */
+  --live: #e9aa45;
+  --live-soft: rgba(233, 170, 69, 0.26); /* text-selection highlight */
   --amber: #ffc266;
   --halo-ring: rgba(236, 232, 225, 0.16);
 
   --mono: "Cascadia Code", "JetBrains Mono", ui-monospace, "SF Mono", Consolas,
     monospace;
-  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+  --serif: Palatino, "Palatino Linotype", "Hoefler Text", Georgia, serif;
 }
 
 /* Light palette — warm paper, ink text, the same record coral. */
@@ -30,7 +33,8 @@
   --muted: #6b7280;
   --rec: #ff5247;
   --rec-soft: rgba(255, 82, 71, 0.14);
-  --live: #0f9e82;
+  --live: #a86f0a;
+  --live-soft: rgba(168, 111, 10, 0.2);
   --amber: #c97f12;
   --halo-ring: rgba(20, 22, 27, 0.14);
 }
@@ -46,7 +50,8 @@
     --muted: #6b7280;
     --rec: #ff5247;
     --rec-soft: rgba(255, 82, 71, 0.14);
-    --live: #0f9e82;
+    --live: #a86f0a;
+    --live-soft: rgba(168, 111, 10, 0.2);
     --amber: #c97f12;
     --halo-ring: rgba(20, 22, 27, 0.14);
   }
@@ -95,6 +100,9 @@ body {
   flex: none;
   padding: 9px 16px 9px 11px;
   border-radius: 999px;
+  /* Keep true semicircular pill ends — opt out of the global corner smoothing,
+     which would square the rounded caps into a rounded-rectangle look. */
+  corner-shape: round;
   border: 1px solid var(--rec);
   background: var(--rec);
   color: #fff;
@@ -373,7 +381,7 @@ body.is-empty .theme-toggle--floating {
 }
 
 #editor::selection {
-  background: rgba(111, 224, 192, 0.25);
+  background: var(--live-soft);
 }
 
 /* ── Empty state — a single big record button, nothing else ──────────── */
@@ -505,9 +513,9 @@ body.is-empty .statusbar {
 /* ── Bottom status bar (word count + tools) ──────────────────────────── */
 .statusbar {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 12px;
   padding: 8px 14px;
   background: var(--surface);
   border-top: 1px solid var(--line);
@@ -519,95 +527,6 @@ body.is-empty .statusbar {
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
-}
-
-/* TEMPORARY: typography preview switcher row. Each button is rendered in its
-   own set's UI font so the label doubles as a preview. */
-.type-lab {
-  display: flex;
-  gap: 6px;
-  width: 100%;
-}
-
-.type-lab button {
-  flex: 1;
-  padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface-hi);
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.1;
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.type-lab button:hover {
-  color: var(--text);
-  border-color: var(--muted);
-}
-
-.type-lab button[aria-pressed="true"] {
-  color: #fff;
-  background: var(--rec);
-  border-color: var(--rec);
-}
-
-/* Each preview button shows its own set's UI font. */
-.type-lab button[data-type="1"] {
-  font-family: system-ui, -apple-system, "Helvetica Neue", sans-serif;
-}
-.type-lab button[data-type="2"] {
-  font-family: system-ui, -apple-system, "Avenir Next", sans-serif;
-}
-.type-lab button[data-type="3"] {
-  font-family: "Helvetica Neue", system-ui, sans-serif;
-}
-.type-lab button[data-type="4"] {
-  font-family: "Avenir Next", system-ui, sans-serif;
-}
-
-/* ── Typography sets (applied via body.type-N) ───────────────────────────
-   Each set swaps the UI/label font and the serif body font, and drops the
-   all-caps tracked look. Removing the class restores the original style. */
-body.type-1 {
-  --ui-font: system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  --ui-tracking: -0.01em;
-  --editor-font: ui-serif, "New York", Charter, Georgia, serif;
-}
-body.type-2 {
-  --ui-font: system-ui, -apple-system, "Avenir Next", sans-serif;
-  --ui-tracking: 0;
-  --editor-font: Charter, "Hoefler Text", Georgia, serif;
-}
-body.type-3 {
-  --ui-font: "Helvetica Neue", system-ui, sans-serif;
-  --ui-tracking: 0;
-  --editor-font: Palatino, "Palatino Linotype", "Hoefler Text", serif;
-}
-body.type-4 {
-  --ui-font: "Avenir Next", system-ui, sans-serif;
-  --ui-tracking: 0;
-  --editor-font: "Hoefler Text", Baskerville, Charter, serif;
-}
-
-body[class*="type-"] {
-  font-family: var(--ui-font);
-}
-
-body[class*="type-"] .rec__label,
-body[class*="type-"] .status,
-body[class*="type-"] .count,
-body[class*="type-"] .tools button,
-body[class*="type-"] .empty-record__label {
-  font-family: var(--ui-font);
-  text-transform: none;
-  letter-spacing: var(--ui-tracking, 0);
-}
-
-body[class*="type-"] .backdrop,
-body[class*="type-"] #editor {
-  font-family: var(--editor-font);
 }
 
 .tools {
