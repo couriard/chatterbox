@@ -18,6 +18,7 @@ let wantRecording = false; // user intent — drives auto-restart
 let restartTimer = null;
 let committed = ""; // finalized text the user owns
 let currentInterim = ""; // live, not-yet-final words
+let syncing = false; // true while we programmatically drive the scroll
 
 // Live VU meter (real mic level)
 let micStream = null;
@@ -169,9 +170,19 @@ function render(autoScroll) {
   updateEmptyState();
 
   if (autoScroll && !editingEarlier) {
+    // Scroll the caret layer to its bottom AND the styled backdrop to ITS own
+    // bottom. The backdrop is taller whenever there's live interim text, so
+    // syncing it to the textarea (committed-only) would clip the newest words
+    // off the bottom of the panel.
+    syncing = true;
     editor.scrollTop = editor.scrollHeight;
+    backdrop.scrollTop = backdrop.scrollHeight;
+    requestAnimationFrame(() => {
+      syncing = false;
+    });
+  } else {
+    backdrop.scrollTop = editor.scrollTop;
   }
-  backdrop.scrollTop = editor.scrollTop;
 }
 
 function appendFinal(text) {
@@ -190,8 +201,11 @@ function showInterim(text) {
   render(true);
 }
 
-// Keep the styled backdrop scrolled in lockstep with the textarea.
+// Keep the styled backdrop scrolled in lockstep with the textarea — but not
+// while we're driving an auto-scroll, which intentionally puts the backdrop
+// at its own (taller) bottom to keep live interim text in view.
 editor.addEventListener("scroll", () => {
+  if (syncing) return;
   backdrop.scrollTop = editor.scrollTop;
 });
 
@@ -403,3 +417,33 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   updateWordCount();
   setStatus(wantRecording ? "Listening…" : "Ready");
 });
+
+// ---- TEMPORARY: typography preview switcher --------------------------------
+const TYPE_KEY = "uxNotesType";
+const typeButtons = document.querySelectorAll(".type-lab button");
+
+function applyType(n) {
+  document.body.classList.remove("type-1", "type-2", "type-3", "type-4");
+  if (n) document.body.classList.add("type-" + n);
+  typeButtons.forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.type === String(n))),
+  );
+}
+
+chrome.storage.local.get(TYPE_KEY, (data) => {
+  if (data[TYPE_KEY]) applyType(data[TYPE_KEY]);
+});
+
+typeButtons.forEach((btn) =>
+  btn.addEventListener("click", () => {
+    const active = btn.getAttribute("aria-pressed") === "true";
+    if (active) {
+      // Clicking the active set again returns to the original look.
+      applyType(null);
+      chrome.storage.local.remove(TYPE_KEY);
+    } else {
+      applyType(btn.dataset.type);
+      chrome.storage.local.set({ [TYPE_KEY]: btn.dataset.type });
+    }
+  }),
+);

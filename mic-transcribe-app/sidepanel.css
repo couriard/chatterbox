@@ -56,6 +56,12 @@
   box-sizing: border-box;
 }
 
+/* Figma-style corner smoothing (~80%) on every button. Chromium 139+ ships
+   corner-shape stable; it only acts where there's a border-radius. */
+button {
+  corner-shape: superellipse(3);
+}
+
 html,
 body {
   margin: 0;
@@ -481,9 +487,9 @@ body.is-empty .statusbar {
 /* ── Bottom status bar (word count + tools) ──────────────────────────── */
 .statusbar {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 8px;
   padding: 8px 14px;
   background: var(--surface);
   border-top: 1px solid var(--line);
@@ -495,6 +501,95 @@ body.is-empty .statusbar {
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* TEMPORARY: typography preview switcher row. Each button is rendered in its
+   own set's UI font so the label doubles as a preview. */
+.type-lab {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.type-lab button {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-hi);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.type-lab button:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.type-lab button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--rec);
+  border-color: var(--rec);
+}
+
+/* Each preview button shows its own set's UI font. */
+.type-lab button[data-type="1"] {
+  font-family: system-ui, -apple-system, "Helvetica Neue", sans-serif;
+}
+.type-lab button[data-type="2"] {
+  font-family: system-ui, -apple-system, "Avenir Next", sans-serif;
+}
+.type-lab button[data-type="3"] {
+  font-family: "Helvetica Neue", system-ui, sans-serif;
+}
+.type-lab button[data-type="4"] {
+  font-family: "Avenir Next", system-ui, sans-serif;
+}
+
+/* ── Typography sets (applied via body.type-N) ───────────────────────────
+   Each set swaps the UI/label font and the serif body font, and drops the
+   all-caps tracked look. Removing the class restores the original style. */
+body.type-1 {
+  --ui-font: system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --ui-tracking: -0.01em;
+  --editor-font: ui-serif, "New York", Charter, Georgia, serif;
+}
+body.type-2 {
+  --ui-font: system-ui, -apple-system, "Avenir Next", sans-serif;
+  --ui-tracking: 0;
+  --editor-font: Charter, "Hoefler Text", Georgia, serif;
+}
+body.type-3 {
+  --ui-font: "Helvetica Neue", system-ui, sans-serif;
+  --ui-tracking: 0;
+  --editor-font: Palatino, "Palatino Linotype", "Hoefler Text", serif;
+}
+body.type-4 {
+  --ui-font: "Avenir Next", system-ui, sans-serif;
+  --ui-tracking: 0;
+  --editor-font: "Hoefler Text", Baskerville, Charter, serif;
+}
+
+body[class*="type-"] {
+  font-family: var(--ui-font);
+}
+
+body[class*="type-"] .rec__label,
+body[class*="type-"] .status,
+body[class*="type-"] .count,
+body[class*="type-"] .tools button,
+body[class*="type-"] .empty-record__label {
+  font-family: var(--ui-font);
+  text-transform: none;
+  letter-spacing: var(--ui-tracking, 0);
+}
+
+body[class*="type-"] .backdrop,
+body[class*="type-"] #editor {
+  font-family: var(--editor-font);
 }
 
 .tools {
