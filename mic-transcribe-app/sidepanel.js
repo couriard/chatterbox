@@ -26,6 +26,32 @@ let audioCtx = null;
 let analyser = null;
 let rafId = null;
 
+// Short synthesised "pop" played when recording starts.
+let popCtx = null;
+function playPop() {
+  try {
+    popCtx =
+      popCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (popCtx.state === "suspended") popCtx.resume();
+    const t = popCtx.currentTime;
+    const osc = popCtx.createOscillator();
+    const gain = popCtx.createGain();
+    osc.connect(gain);
+    gain.connect(popCtx.destination);
+    // Quick downward pitch blip with a fast decay — a soft, rounded "pop".
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(540, t);
+    osc.frequency.exponentialRampToValueAtTime(190, t + 0.09);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.32, t + 0.007); // snappy attack
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.13); // fast decay
+    osc.start(t);
+    osc.stop(t + 0.15);
+  } catch (e) {
+    /* audio is optional — ignore */
+  }
+}
+
 // ---- Persistence -----------------------------------------------------------
 const STORAGE_KEY = "uxNotesText";
 
@@ -318,6 +344,8 @@ async function startRecording() {
     setStatus("Speech recognition not supported in this browser.");
     return;
   }
+
+  playPop(); // audible feedback on the press, before the async mic check
 
   // Chrome side panels can't show a mic permission prompt themselves, so a
   // bare getUserMedia here just rejects. Try it; if it fails, open a normal
