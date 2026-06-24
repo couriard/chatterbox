@@ -363,6 +363,10 @@ body.is-empty .theme-toggle--floating {
   background: var(--ink);
   overflow: hidden;
   pointer-events: none;
+  /* Match the textarea's reserved scrollbar gutter (10px) so both wrap text at
+     exactly the same width — otherwise the selection highlight (textarea
+     geometry) drifts away from the visible text once the scrollbar appears. */
+  padding-right: 28px;
 }
 
 .interim-live {
@@ -378,6 +382,9 @@ body.is-empty .theme-toggle--floating {
   color: transparent;
   caret-color: var(--rec);
   overflow-y: auto;
+  /* Always reserve the scrollbar gutter so the text-wrap width never changes
+     when the scrollbar appears (keeps it locked to the backdrop). */
+  scrollbar-gutter: stable;
 }
 
 #editor::selection {
