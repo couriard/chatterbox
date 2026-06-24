@@ -374,14 +374,13 @@ chrome.runtime.onMessage.addListener((message) => {
 document.getElementById("copyBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(committed);
-    flashStatus("Copied");
+    flashStatus("Copied to clipboard");
   } catch (e) {
     flashStatus("Couldn't copy");
   }
 });
 
 document.getElementById("saveBtn").addEventListener("click", () => {
-  if (!confirm("Save these notes as a .txt file?")) return;
   const blob = new Blob([committed], { type: "text/plain" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -390,16 +389,16 @@ document.getElementById("saveBtn").addEventListener("click", () => {
   a.download = `ux-notes-${stamp}.txt`;
   a.click();
   URL.revokeObjectURL(url);
-  flashStatus("Saved");
+  flashStatus("Saved .txt");
 });
 
 document.getElementById("clearBtn").addEventListener("click", () => {
-  if (!confirm("Clear all notes?")) return;
+  if (editor.value && !confirm("Clear all notes?")) return;
   committed = "";
   currentInterim = "";
   editor.value = "";
   render(false);
   persist();
   updateWordCount();
-  flashStatus("Cleared");
+  setStatus(wantRecording ? "Listening…" : "Ready");
 });
