@@ -99,7 +99,8 @@ editor.addEventListener("input", () => {
 // ---- UI helpers ------------------------------------------------------------
 function updateWordCount() {
   const words = committed.trim().split(/\s+/).filter(Boolean).length;
-  wordCountEl.textContent = `${words} word${words === 1 ? "" : "s"}`;
+  const formatted = words.toLocaleString("en-US"); // thousands separators, e.g. 2,056
+  wordCountEl.textContent = `${formatted} word${words === 1 ? "" : "s"}`;
 }
 
 // The status the deck settles back to once a transient message clears.
