@@ -107,7 +107,10 @@ body {
 }
 
 .rec.recording {
+  background: var(--rec);
   border-color: var(--rec);
+  box-shadow: none;
+  color: #fff;
 }
 
 /* The "lamp" holds the morphing glyph and its pulsing halo */
@@ -133,6 +136,7 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 3px;
+  background: #fff; /* white stop square on the red button */
 }
 
 .rec__halo {
@@ -145,6 +149,7 @@ body {
 
 .rec.recording .rec__halo {
   opacity: 1;
+  border-color: rgba(255, 255, 255, 0.9); /* visible against the red fill */
   animation: halo 1.6s ease-out infinite;
 }
 
@@ -290,7 +295,6 @@ body.is-empty .theme-toggle--floating {
 .theme-toggle .theme-icon {
   display: none;
 }
-.theme-toggle[data-mode="system"] .theme-icon--system,
 .theme-toggle[data-mode="light"] .theme-icon--light,
 .theme-toggle[data-mode="dark"] .theme-icon--dark {
   display: block;
@@ -375,6 +379,12 @@ body.is-empty .theme-toggle--floating {
 
 body.is-empty .empty-record {
   display: flex;
+}
+
+/* Pointer over the whole splash, including the circle, mic and label. */
+.empty-record,
+.empty-record * {
+  cursor: pointer;
 }
 
 /* In the empty state the only thing on screen is the record button. */

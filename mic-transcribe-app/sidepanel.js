@@ -35,18 +35,16 @@ chrome.storage.local.get(STORAGE_KEY, (data) => {
   updateWordCount();
 });
 
-// ---- Theme (System → Light → Dark) -----------------------------------------
+// ---- Theme (Light ⇄ Dark, remembered) --------------------------------------
 const THEME_KEY = "uxNotesTheme";
-const THEME_ORDER = ["system", "light", "dark"];
-let themeMode = "system";
+// First run with no saved choice: start from the OS appearance, then remember
+// whatever the user picks from then on.
+let themeMode = window.matchMedia("(prefers-color-scheme: light)").matches
+  ? "light"
+  : "dark";
 
 function applyTheme(mode) {
-  // System = no override; the CSS prefers-color-scheme rules take over.
-  if (mode === "system") {
-    document.documentElement.removeAttribute("data-theme");
-  } else {
-    document.documentElement.setAttribute("data-theme", mode);
-  }
+  document.documentElement.setAttribute("data-theme", mode);
   const label = `Theme: ${mode[0].toUpperCase()}${mode.slice(1)}`;
   themeButtons.forEach((btn) => {
     btn.dataset.mode = mode;
@@ -56,13 +54,14 @@ function applyTheme(mode) {
 }
 
 chrome.storage.local.get(THEME_KEY, (data) => {
-  themeMode = THEME_ORDER.includes(data[THEME_KEY]) ? data[THEME_KEY] : "system";
+  if (data[THEME_KEY] === "light" || data[THEME_KEY] === "dark") {
+    themeMode = data[THEME_KEY];
+  }
   applyTheme(themeMode);
 });
 
 function cycleTheme() {
-  themeMode =
-    THEME_ORDER[(THEME_ORDER.indexOf(themeMode) + 1) % THEME_ORDER.length];
+  themeMode = themeMode === "light" ? "dark" : "light";
   applyTheme(themeMode);
   chrome.storage.local.set({ [THEME_KEY]: themeMode });
 }
