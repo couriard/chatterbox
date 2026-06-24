@@ -88,11 +88,9 @@ body {
   flex: none;
   padding: 9px 16px 9px 11px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--surface-hi), var(--surface));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 4px 10px rgba(0, 0, 0, 0.35);
-  color: var(--text);
+  border: 1px solid var(--rec);
+  background: var(--rec);
+  color: #fff;
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.2s ease;
 }
@@ -106,12 +104,8 @@ body {
   outline-offset: 3px;
 }
 
-.rec.recording {
-  background: var(--rec);
-  border-color: var(--rec);
-  box-shadow: none;
-  color: #fff;
-}
+/* Record and Stop now share the same flat red styling; only the glyph shape
+   and label change between states. */
 
 /* The "lamp" holds the morphing glyph and its pulsing halo */
 .rec__lamp {
@@ -128,7 +122,7 @@ body {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--rec);
+  background: #fff; /* white glyph on the red button */
   transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
 }
 
@@ -136,7 +130,6 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 3px;
-  background: #fff; /* white stop square on the red button */
 }
 
 .rec__halo {
