@@ -374,6 +374,17 @@ recordBtn.addEventListener("click", () => {
   else startRecording();
 });
 
+// Tactile press feedback: replay the scale-punch on every pointer-down, even
+// on rapid repeat taps (the reflow restarts the animation).
+recordBtn.addEventListener("pointerdown", () => {
+  recordBtn.classList.remove("is-pressed");
+  void recordBtn.offsetWidth; // force reflow so the animation can retrigger
+  recordBtn.classList.add("is-pressed");
+});
+recordBtn.addEventListener("animationend", (e) => {
+  if (e.animationName === "rec-press") recordBtn.classList.remove("is-pressed");
+});
+
 // The empty-state button only ever starts recording — that's the whole point
 // of the empty state. Starting drops body.is-empty and reveals the full view.
 emptyRecord.addEventListener("click", startRecording);

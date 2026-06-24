@@ -111,6 +111,24 @@ body {
   transform: scale(0.98);
 }
 
+/* Press micro-interaction: a quick scale punch on pointer-down so the tap
+   registers tactilely, independent of the held :active state. */
+.rec.is-pressed {
+  animation: rec-press 0.19s ease-out;
+}
+
+@keyframes rec-press {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .rec:focus-visible {
   outline: 2px solid var(--live);
   outline-offset: 3px;
@@ -641,6 +659,7 @@ body[class*="type-"] #editor {
 
 @media (prefers-reduced-motion: reduce) {
   .rec__halo,
+  .rec.is-pressed,
   .recording-on .led,
   .empty-record__ring {
     animation: none;
