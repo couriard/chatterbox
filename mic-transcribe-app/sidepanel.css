@@ -276,7 +276,7 @@ body {
   height: 34px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface-hi);
   color: var(--muted);
   cursor: pointer;
@@ -550,7 +550,7 @@ body.is-empty .statusbar {
   gap: 7px;
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 11px;
   background: var(--surface-hi);
   color: var(--muted);
   font-family: var(--mono);
