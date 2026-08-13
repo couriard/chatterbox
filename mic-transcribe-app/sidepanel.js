@@ -412,7 +412,7 @@ document.getElementById("saveBtn").addEventListener("click", () => {
   const a = document.createElement("a");
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
   a.href = url;
-  a.download = `ux-notes-${stamp}.txt`;
+  a.download = `chatterbox-${stamp}.txt`;
   a.click();
   URL.revokeObjectURL(url);
   flashStatus("Saved .txt");

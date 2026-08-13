@@ -6,7 +6,7 @@ btn.addEventListener("click", async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     stream.getTracks().forEach((t) => t.stop());
-    msg.innerHTML = "<b>Microphone enabled.</b> Closing this tab — go back to the UX Notes drawer and click Record.";
+    msg.innerHTML = "<b>Microphone enabled.</b> Closing this tab — go back to the Chatterbox drawer and click Record.";
     chrome.runtime.sendMessage({ type: "mic-granted" });
     // Close this tab automatically.
     chrome.tabs.getCurrent((tab) => {

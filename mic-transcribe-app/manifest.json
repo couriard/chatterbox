@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "UX Notes — Mic Transcribe",
+  "name": "Chatterbox",
   "version": "1.0.0",
-  "description": "A side-drawer voice recorder that transcribes your spoken notes while you review a page.",
+  "description": "A side-panel voice notepad — press record and your spoken words become editable notes that save automatically.",
   "permissions": ["sidePanel", "storage"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Open UX Notes drawer"
+    "default_title": "Open Chatterbox"
   },
   "side_panel": {
     "default_path": "sidepanel.html"
