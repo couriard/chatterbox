@@ -508,24 +508,19 @@ body.is-empty .statusbar {
   color: var(--muted);
 }
 
-/* Buy Me a Coffee — left side of the footer status bar. */
+/* Buy Me a Coffee — official button, left side of the footer status bar. */
 .bmc-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   flex: none;
-  padding: 5px 10px;
-  border-radius: 9px;
-  corner-shape: superellipse(3);
-  background: #ffdd00;
-  color: #000;
   text-decoration: none;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
   transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.bmc-btn img {
+  display: block;
+  height: 26px;
+  width: auto;
 }
 
 .bmc-btn:hover {
@@ -535,10 +530,6 @@ body.is-empty .statusbar {
 .bmc-btn:active {
   transform: none;
   opacity: 0.9;
-}
-
-.bmc-btn svg {
-  display: block;
 }
 
 #editor::-webkit-scrollbar {
