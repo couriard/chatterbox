@@ -5,3 +5,6 @@ dist/
 build/
 .env
 *.zip
+
+# Claude Code: "don't ask again" can save a typed command (and any secret in it) here
+.claude/settings.local.json
