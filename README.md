@@ -42,4 +42,4 @@ If Chatterbox is useful, you can [buy me a coffee](https://www.buymeacoffee.com/
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+[PolyForm Noncommercial 1.0.0](LICENSE). You can use, change and share this for free, but you can't sell it or use it to make money. Want to use it commercially? Get in touch through GitHub.
